@@ -1,0 +1,117 @@
+# The Site Configuration for gmozzff.github.io (Jekyll Chirpy Theme)
+
+# Import the theme
+theme: jekyll-theme-chirpy
+
+# The language of the webpage
+lang: en
+
+# Local timezone (Vietnam)
+timezone: Asia/Ho_Chi_Minh
+
+# jekyll-seo-tag settings
+title: Tamm
+tagline: Reverse Engineering & Binary Exploitation (Pwn)
+description: >-
+  Personal security blog, CTF writeups, and low-level binary analysis notes by Tamm (@gmozzff).
+
+# Site URL (GitHub Pages)
+url: "https://gmozzff.github.io"
+baseurl: ""
+
+github:
+  username: gmozzff
+
+social:
+  name: Tamm
+  email: ""
+  links:
+    - https://github.com/gmozzff
+    - https://guns.lol/Tamm_Nguyenn
+
+# Lock Dark Mode (Hallibut-inspired consistent dark aesthetic)
+theme_mode: dark
+
+# Automatically uses your live GitHub profile avatar
+avatar: https://github.com/gmozzff.png
+
+# Enable table of contents on posts
+toc: true
+
+# Enable PWA support
+pwa:
+  enabled: true
+  cache:
+    enabled: true
+
+paginate: 10
+
+# ------------ DO NOT CHANGE BELOW UNLESS NEEDED ------------
+
+kramdown:
+  footnote_backlink: "&#8617;&#xfe0e;"
+  syntax_highlighter: rouge
+  syntax_highlighter_opts:
+    css_class: highlight
+    span:
+      line_numbers: false
+    block:
+      line_numbers: true
+      start_line: 1
+
+collections:
+  tabs:
+    output: true
+    sort_by: order
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+      comments: false
+      toc: true
+      permalink: /posts/:title/
+  - scope:
+      path: _drafts
+    values:
+      comments: false
+  - scope:
+      path: ""
+      type: tabs
+    values:
+      layout: page
+      permalink: /:title/
+
+sass:
+  style: compressed
+
+compress_html:
+  clippings: all
+  comments: all
+  endings: all
+  profile: false
+  blanklines: false
+  ignore:
+    envs: [development]
+
+exclude:
+  - "*.gem"
+  - "*.gemspec"
+  - docs
+  - tools
+  - README.md
+  - LICENSE
+  - purgecss.js
+  - rollup.config.js
+  - "package*.json"
+
+jekyll-archives:
+  enabled: [categories, tags]
+  layouts:
+    category: category
+    tag: tag
+  permalinks:
+    tag: /tags/:name/
+    category: /categories/:name/
