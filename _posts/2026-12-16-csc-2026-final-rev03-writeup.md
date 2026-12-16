@@ -4,6 +4,7 @@ date: 2026-12-16 09:00:00 +0700
 categories: [CTF Writeups, Reverse Engineering]
 tags: [ctf, reverse-engineering, csc-2026, esp32, risc-v, ghidra, firmware, hill-cipher, writeup]
 author: 0xT4mR3v
+pin: true
 ---
 
 *By: `0xT4mR3v`*
