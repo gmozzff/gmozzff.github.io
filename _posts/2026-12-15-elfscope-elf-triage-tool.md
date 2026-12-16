@@ -3,7 +3,6 @@ title: "elfscope: Building a Zero-Dependency ELF Binary Triage Tool in Python"
 date: 2026-12-15 21:00:00 +0700
 categories: [Security Tools, Binary Analysis]
 tags: [elf, reverse-engineering, pwn, python, tools]
-pin: true
 ---
 
 Welcome to my technical blog — a space for **Reverse Engineering**, **Binary Exploitation (Pwn)** notes, and CTF writeups.
