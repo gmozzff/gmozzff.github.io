@@ -10,10 +10,10 @@ lang: en
 timezone: Asia/Ho_Chi_Minh
 
 # jekyll-seo-tag settings
-title: Tamm
+title: gmozzff
 tagline: Reverse Engineering & Binary Exploitation (Pwn)
 description: >-
-  Personal security blog, CTF writeups, and low-level binary analysis notes by Tamm (@gmozzff).
+  Personal security blog, CTF writeups, and low-level binary analysis notes by gmozzff.
 
 # Site URL (GitHub Pages)
 url: "https://gmozzff.github.io"
@@ -23,7 +23,7 @@ github:
   username: gmozzff
 
 social:
-  name: Tamm
+  name: gmozzff
   email: nguyenductu2007hg@gmail.com
   links:
     - https://github.com/gmozzff
