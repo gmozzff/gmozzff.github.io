@@ -24,12 +24,13 @@ github:
 
 social:
   name: Tamm
-  email: ""
+  email: nguyenductu2007hg@gmail.com
   links:
     - https://github.com/gmozzff
+    - https://www.facebook.com/gmozzff/
     - https://guns.lol/Tamm_Nguyenn
 
-# Lock Dark Mode (Hallibut-inspired consistent dark aesthetic)
+# Lock Dark Mode
 theme_mode: dark
 
 # Automatically uses your live GitHub profile avatar
