@@ -1,41 +1,41 @@
 ---
-title: "Checklist triage nhanh một binary ELF trong CTF Reverse Engineering & Pwn"
+title: "Quick ELF Binary Triage Checklist for CTF Reverse Engineering & Pwn"
 date: 2026-12-15 20:00:00 +0700
 categories: [CTF Notes, Pwn & RE]
 tags: [ctf, pwn, reverse-engineering, elf, gdb, writeup]
 ---
 
-Trước khi mở Ghidra, IDA hay đặt breakpoint trong GDB, dành 2 phút triage đúng cách giúp bạn xác định ngay hướng tiếp cận và tránh mất thời gian vào ngõ cụt.
+Before opening Ghidra, IDA, or setting breakpoints in GDB, spending two minutes on structured triage quickly reveals the attack surface and prevents chasing dead ends.
 
-## 1. Kiểm tra định dạng, kiến trúc và cơ chế bảo vệ
+## 1. Check Architecture, Format, and Mitigations
 
-Chạy nhanh `elfscope` (hoặc `file` + `checksec`):
+Start with `elfscope` (or `file` + `checksec`):
 
 ```bash
 elfscope ./chall --strings --string-filter "(flag\{|/bin/sh)"
 ```
 
-Những điểm cần chú ý ngay lập tức:
+Key signals to look for immediately:
 
-| Mitigation | Trạng thái tắt (`Disabled` / `None`) gợi ý hướng nào? |
+| Mitigation | What `Disabled` / `None` Typically Suggests |
 | :--- | :--- |
-| **NX Disabled** | Stack có quyền thực thi (`RWX`) — kiểm tra khả năng chạy shellcode trực tiếp |
-| **Canary Disabled** | Stack buffer overflow có thể ghi đè trực tiếp Saved RBP / Return Address |
-| **PIE Disabled** | Địa chỉ code/PLT/GOT cố định (`0x40xxxx`) — thuận lợi dựng ROP chain không cần leak binary base |
-| **RELRO None / Partial** | Bảng GOT có quyền ghi — xem xét kỹ thuật **GOT Overwrite** (ví dụ qua Format String hoặc arbitrary write) |
+| **NX Disabled** | Executable stack (`RWX`) — check whether direct shellcode execution is viable |
+| **Canary Disabled** | Stack buffer overflows can directly overwrite Saved RBP / Return Address |
+| **PIE Disabled** | Fixed code/PLT/GOT addresses (`0x40xxxx`) — simplifies building ROP chains without a binary base leak |
+| **RELRO None / Partial** | Writable GOT entries — consider **GOT Overwrite** (e.g., via Format String or arbitrary write primitives) |
 
-## 2. Kiểm tra symbol nhập và chuỗi tĩnh
+## 2. Inspect Imported Symbols and Static Strings
 
-- Tìm các hàm nhập liệu không kiểm tra độ dài (`gets`, `strcpy`, `scanf("%s")`, `read` với size lớn hơn buffer).
-- Tìm các hàm định dạng (`printf(buf)`) để kiểm tra lỗi **Format String**.
-- Tìm hàm đích có sẵn (`system`, `win`, `execve`) hoặc chuỗi `/bin/sh` trong `.rodata`.
+- Look for unbounded input sinks (`gets`, `strcpy`, `scanf("%s")`, or `read` calls exceeding buffer capacity).
+- Check format sinks (`printf(buf)`, `fprintf`) for potential **Format String** vulnerabilities.
+- Scan for built-in win targets (`system`, `execve`, `win`) or useful strings like `/bin/sh` in `.rodata`.
 
-## 3. Kiểm tra Entropy & dấu hiệu Pack
+## 3. Check Entropy & Packing Indicators
 
-Nếu tổng entropy hoặc một section bất thường đạt mức `>= 7.00`, binary nhiều khả năng đã bị nén (UPX) hoặc mã hóa payload. Kiểm tra nhanh bằng `strings` xem có dấu vết `UPX!` trước khi phân tích sâu trong decompiler.
+If the overall binary or an unusual section has Shannon entropy `>= 7.00`, it is likely packed (e.g., UPX) or contains encrypted/compressed payloads. Check `strings` for `UPX!` signatures and unpack before diving into the decompiler.
 
-## 4. Chuyển sang phân tích tĩnh & động
+## 4. Move Into Static & Dynamic Analysis
 
-1. Mở binary trong **Ghidra** hoặc **IDA** để đọc luồng `main`, xác định kích thước buffer và điều kiện rẽ nhánh.
-2. Debug động với **GDB (`pwndbg` / `PEDA`)** để đo chính xác offset tới `RIP` bằng cyclic pattern và kiểm tra layout stack/heap thực tế.
-3. Viết script khai thác tách rõ chế độ `LOCAL` / `GDB` / `REMOTE` bằng `pwntools`.
+1. Load the binary in **Ghidra** or **IDA** to trace `main`, map buffer sizes, and inspect control-flow conditions.
+2. Debug dynamically with **GDB (`pwndbg` / `PEDA`)** to measure exact `RIP` offsets using cyclic patterns and verify live stack/heap layouts.
+3. Structure your `pwntools` exploit script with clean `LOCAL`, `GDB`, and `REMOTE` modes for reproducible testing.
