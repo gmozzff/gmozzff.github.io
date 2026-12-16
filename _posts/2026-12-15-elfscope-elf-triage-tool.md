@@ -1,28 +1,28 @@
 ---
-title: "elfscope: Tự xây dựng công cụ phân tích ELF không phụ thuộc thư viện ngoài"
+title: "elfscope: Building a Zero-Dependency ELF Binary Triage Tool in Python"
 date: 2026-12-15 21:00:00 +0700
 categories: [Security Tools, Binary Analysis]
 tags: [elf, reverse-engineering, pwn, python, tools]
 pin: true
 ---
 
-Chào mừng đến với blog kỹ thuật của mình — nơi lưu trữ các ghi chú **Reverse Engineering**, **Binary Exploitation (Pwn)** và writeup CTF.
+Welcome to my technical blog — a space for **Reverse Engineering**, **Binary Exploitation (Pwn)** notes, and CTF writeups.
 
-Để mở màn, mình giới thiệu **[`elfscope`](https://github.com/gmozzff/elfscope)** — công cụ CLI viết hoàn toàn bằng Python Standard Library (0 dependency) giúp thực hiện bước triage đầu tiên trên mọi binary ELF32/ELF64 trong một lệnh duy nhất.
+To kick things off, I'm sharing **[`elfscope`](https://github.com/gmozzff/elfscope)**, a lightweight CLI tool written purely with the Python Standard Library (zero third-party runtime dependencies) that automates initial ELF32/ELF64 binary triage in a single command.
 
-## Tại sao mình viết `elfscope`?
+## Why Build `elfscope`?
 
-Mỗi khi nhận một bài CTF Pwn hoặc Reverse Engineering, quy trình quen thuộc luôn là chạy lần lượt `file`, `checksec`, `readelf`, `strings` và kiểm tra entropy xem binary có bị pack không. `elfscope` gom toàn bộ quy trình đó thành một công cụ gọn nhẹ, chạy được ngay trên mọi môi trường Linux/Kali/WSL mà không cần cài thêm thư viện ngoài.
+Whenever you start a CTF Pwn or Reverse Engineering challenge, the first two minutes are always the same: running `file`, `checksec`, `readelf`, `strings`, and checking section entropy for signs of packing. `elfscope` combines all of these checks into one portable tool that runs out of the box on Linux, Kali, and WSL without installing external dependencies.
 
-## Các tính năng chính
+## Key Features
 
-- **Parse trực tiếp ELF32 & ELF64** (little-endian và big-endian) để trích xuất kiến trúc, Entry Point, Interpreter, `DT_NEEDED` và bảng symbol (`.dynsym`, `.symtab`).
-- **Kiểm tra cơ chế bảo vệ:** `RELRO` (Full/Partial/None), `Stack Canary`, `NX`, `PIE/DSO`, `FORTIFY_SOURCE`, `RPATH/RUNPATH`, và trạng thái `Stripped`.
-- **Quét bề mặt lỗi phổ biến:** Tự động gắn cờ các hàm nguy hiểm (`gets`, `strcpy`, `sprintf`, `printf`, `system`, `mprotect`...) và trích chuỗi ASCII kèm offset bằng regex.
-- **Tính Shannon Entropy từng section:** Cảnh báo nhanh các section có entropy `>= 7.00` (dấu hiệu pack hoặc mã hóa).
-- **Xuất báo cáo linh hoạt:** Hỗ trợ Terminal, `--json` và `--markdown` để dán thẳng vào writeup.
+- **Pure-Python ELF32 & ELF64 Parser:** Reads little-endian and big-endian headers directly to extract architecture, entry point, interpreter, linked libraries (`DT_NEEDED`), and symbol tables (`.dynsym`, `.symtab`).
+- **Exploit Mitigation Checks:** Evaluates `RELRO` (Full/Partial/None), `Stack Canary`, `NX`, `PIE/DSO`, `FORTIFY_SOURCE`, `RPATH/RUNPATH`, and `Stripped` status.
+- **Dangerous Symbol & String Scanning:** Flags high-interest functions (`gets`, `strcpy`, `sprintf`, `printf`, `system`, `mprotect`, etc.) and extracts printable ASCII strings with exact file offsets and regex filtering.
+- **Section Shannon Entropy:** Computes per-section and full-file entropy (`0.00–8.00`), highlighting sections at `>= 7.00` that may indicate packing or encryption.
+- **Flexible Output Formats:** Supports ANSI-colored terminal output, structured `--json` for scripting, and `--markdown` ready to paste directly into CTF writeups.
 
-## Ví dụ sử dụng nhanh
+## Quick Example
 
 ```bash
 git clone https://github.com/gmozzff/elfscope.git
@@ -30,4 +30,4 @@ cd elfscope
 PYTHONPATH=src python3 -m elfscope ./challenge --strings --string-filter "/bin/sh"
 ```
 
-Bạn có thể xem toàn bộ mã nguồn và đóng góp tại [github.com/gmozzff/elfscope](https://github.com/gmozzff/elfscope).
+Check out the full source code, tests, and documentation on [github.com/gmozzff/elfscope](https://github.com/gmozzff/elfscope).

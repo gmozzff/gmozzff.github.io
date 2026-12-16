@@ -4,13 +4,13 @@ icon: fas fa-info-circle
 order: 4
 ---
 
-Xin chào, mình là **Tamm (`@gmozzff`)** — người theo đuổi **Reverse Engineering**, **Binary Exploitation (Pwn)** và **Phát triển phần mềm**.
+Hi, I'm **gmozzff** — a **Reverse Engineering**, **Binary Exploitation (Pwn)** enthusiast, and software developer.
 
 ## What You'll Find Here
 
-- **CTF Writeups (RE & Pwn):** Ghi lại chi tiết tư duy phân tích mã nhị phân, cách đọc assembly, bypass cơ chế bảo vệ (`NX`, `PIE`, `Canary`, `RELRO`) và script khai thác bằng Python / `pwntools`.
-- **Low-Level Notes:** Ghi chú về cấu trúc ELF, bố cục bộ nhớ stack/heap, quá trình biên dịch C/C++ và cơ chế hoạt động của trình liên kết động (`ld.so`).
-- **Security Tools:** Chia sẻ các công cụ tự xây dựng phục vụ phân tích tĩnh và triage binary, như [`elfscope`](https://github.com/gmozzff/elfscope).
+- **CTF Writeups (RE & Pwn):** Detailed walkthroughs covering static and dynamic binary analysis, x86/x64 assembly reading, bypassing exploit mitigations (`NX`, `PIE`, `Canary`, `RELRO`), and exploit scripting with Python / `pwntools`.
+- **Low-Level Notes:** Technical notes on the ELF file format, stack/heap memory internals, compilation pipelines, and dynamic linking (`ld.so`).
+- **Security Tools:** Open-source utilities I build for binary triage and static analysis, such as [`elfscope`](https://github.com/gmozzff/elfscope).
 
 ## Core Toolkit
 
