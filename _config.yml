@@ -24,9 +24,17 @@ github:
 
 social:
   name: gmozzff
+  email: nguyenductu2007hg@gmail.com
+  links:
+    - https://github.com/gmozzff
+    - https://www.facebook.com/gmozzff/
+    - https://guns.lol/Tamm_Nguyenn
 
 # Lock Dark Mode
 theme_mode: dark
+
+# Automatically uses your live GitHub profile avatar
+avatar: https://github.com/gmozzff.png
 
 # Enable table of contents on posts
 toc: true
