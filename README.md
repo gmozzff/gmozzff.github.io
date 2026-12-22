@@ -1,6 +1,6 @@
 # gmozzff.github.io
 
-Personal Reverse Engineering & Binary Exploitation (Pwn) blog built with **Jekyll + Chirpy**, customized with a fixed dark atmospheric theme and Sage-green accents.
+Personal Reverse Engineering & Binary Exploitation (Pwn) blog built with **Jekyll + Chirpy**, customized with a dark crimson theme.
 
 ## Quick Deploy to GitHub Pages
 
@@ -22,6 +22,10 @@ tags: [ctf, pwn, rop]
 
 Write your content here...
 ```
+
+## Feeds and Archive Pages
+
+Chirpy generates the Atom feed at [feed.xml](https://gmozzff.github.io/feed.xml). The site also builds a sitemap and category/tag archive pages from post front matter. Use short, specific `description` values in post front matter so search and social previews describe each note directly.
 
 ## Optional Custom Wallpaper
 

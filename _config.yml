@@ -13,7 +13,7 @@ timezone: Asia/Ho_Chi_Minh
 title: gmozzff
 tagline: Reverse Engineering & Binary Exploitation (Pwn)
 description: >-
-  Personal security blog, CTF writeups, and low-level binary analysis notes by gmozzff.
+  Technical notes on ELF internals, Linux binary mitigations, ESP32 firmware analysis, reverse engineering, and authorized CTF research.
 
 # Site URL (GitHub Pages)
 url: "https://gmozzff.github.io"
@@ -24,17 +24,9 @@ github:
 
 social:
   name: gmozzff
-  email: nguyenductu2007hg@gmail.com
-  links:
-    - https://github.com/gmozzff
-    - https://www.facebook.com/gmozzff/
-    - https://guns.lol/Tamm_Nguyenn
 
 # Lock Dark Mode
 theme_mode: dark
-
-# Automatically uses your live GitHub profile avatar
-avatar: https://github.com/gmozzff.png
 
 # Enable table of contents on posts
 toc: true
@@ -46,6 +38,13 @@ pwa:
     enabled: true
 
 paginate: 10
+
+plugins:
+  - jekyll-archives
+  - jekyll-include-cache
+  - jekyll-paginate
+  - jekyll-seo-tag
+  - jekyll-sitemap
 
 # ------------ DO NOT CHANGE BELOW UNLESS NEEDED ------------
 
