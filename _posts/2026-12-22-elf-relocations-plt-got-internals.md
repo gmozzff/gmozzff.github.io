@@ -2,7 +2,7 @@
 title: "ELF Relocations and PLT/GOT Internals on x86-64"
 date: 2026-12-22 19:00:00 +0700
 description: "A practical guide to dynamic ELF relocations, R_X86_64_JUMP_SLOT, PLT/GOT resolution, PIE load bias, and RELRO."
-categories: [Binary Analysis, Linux]
+categories: [CTF Notes, Binary Analysis]
 tags: [elf, linux, x86-64, relocation, plt, got, dynamic-linking]
 ---
 

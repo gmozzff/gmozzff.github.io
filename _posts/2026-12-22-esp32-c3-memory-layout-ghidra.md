@@ -3,7 +3,7 @@ title: "ESP32-C3 Memory Layout and Ghidra Setup"
 date: 2026-12-22 20:00:00 +0700
 description: "Map ESP32-C3 DROM, IROM, IRAM, and DRAM address windows, decode esp_app_desc_t, and prepare a raw firmware image in Ghidra."
 categories: [Firmware, Reverse Engineering]
-tags: [esp32-c3, firmware, ghidra, esp-idf, memory-map, riscv]
+tags: [esp32-c3, firmware, ghidra, esp-idf, memory-map, risc-v]
 ---
 
 An ESP32-C3 application binary is a sequence of image headers and loadable segments, not a flat ELF file. Before analyzing code in Ghidra, identify the chip, parse each segment's load address, and map the bytes to the right address space.
