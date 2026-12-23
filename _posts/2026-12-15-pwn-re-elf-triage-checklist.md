@@ -1,8 +1,8 @@
 ---
 title: "Quick ELF Binary Triage Checklist for CTF Reverse Engineering & Pwn"
 date: 2026-12-15 20:00:00 +0700
-categories: [CTF Notes, Pwn & RE]
-tags: [ctf, pwn, reverse-engineering, elf, gdb, writeup]
+categories: [CTF Notes, Pwn]
+tags: [ctf, pwn, reverse-engineering, elf, gdb]
 ---
 
 Before opening Ghidra, IDA, or setting breakpoints in GDB, spending two minutes on structured triage quickly reveals the attack surface and prevents chasing dead ends.
