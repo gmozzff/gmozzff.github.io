@@ -1,6 +1,11 @@
 ---
-
-## title: "Building a Zero-Dependency RE & Pwn CLI Toolkit in Pure Python" date: 2026-12-23 10:00:00 +0700 categories: \[Reverse Engineering, Tooling\] tags: \[python, elf, esp32, pwn, reverse-engineering, cli\] pin: false
+title: "Building a Zero-Dependency RE & Pwn CLI Toolkit in Pure Python"
+date: 2026-12-23 10:00:00 +0700
+description: "Design notes behind six zero-dependency Python CLI tools for ELF triage, ESP32 firmware analysis, core dumps, ROP gadgets, crypto signatures, and CTF workspaces."
+categories: [Security Tools, Binary Analysis]
+tags: [python, elf, esp32, pwn, reverse-engineering, cli, tools]
+pin: false
+---
 
 When triaging a CTF binary, an embedded firmware dump, or a Linux core file, the fastest workflow is often the one that does not break when `pip` cannot reach the internet or when native C extensions fail to compile on a fresh box.
 
@@ -22,9 +27,9 @@ Each repository follows the same `src/` + `tests/` layout, `unittest` suite, MIT
 | :--- | :--- | :--- |
 | [elfscope](https://github.com/gmozzff/elfscope) | Linux ELF32/64 binary triage, checksec mitigations, dangerous symbols, entropy, and string extraction | `v0.2.0` released |
 | [espkit](https://github.com/gmozzff/espkit) | ESP32 / ESP32-C3 firmware analysis: partition tables, `0xE9` image headers, Ghidra memory maps, and NVS parsing | `v0.2.0` released |
-| [corelens](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2Fgmozzff%2Fcorelens) | Static Linux ELF core dump and `NT_FILE` memory mapping inspection | `v0.1.0` (`v0.2.0` in progress) |
+| [corelens](https://github.com/gmozzff/corelens) | Static Linux ELF core dump and `NT_FILE` memory mapping inspection | `v0.1.0` (`v0.2.0` in progress) |
 | [ropfind](https://github.com/gmozzff/ropfind) | Heuristic ROP gadget search for x86-64 and RISC-V ELF binaries | `v0.1.0` (`v0.2.0` in progress) |
-| [pwnlab](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2Fgmozzff%2Fpwnlab) | Offline ELF triage and repeatable CTF exploit workspace scaffolding | `v0.1.0` (`v0.2.0` in progress) |
+| [pwnlab](https://github.com/gmozzff/pwnlab) | Offline ELF triage and repeatable CTF exploit workspace scaffolding | `v0.1.0` (`v0.2.0` in progress) |
 | [binhash](https://github.com/gmozzff/binhash) | Static crypto constant detection, Shannon entropy profiling, and packer triage for ELF, PE, and raw files | `v0.1.0` (`v0.2.0` in progress) |
 
 ## Core Design Patterns Across the Toolkit
