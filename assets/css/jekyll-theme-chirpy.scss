@@ -200,3 +200,10 @@ footer {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* bg */
+body{background:linear-gradient(rgba(10,6,8,.52),rgba(10,6,8,.65)),url('/assets/img/bg.png') center/cover fixed no-repeat!important}
+#main-wrapper{background:transparent!important}
+#topbar-wrapper{background:rgba(14,9,12,.72)!important;backdrop-filter:blur(10px)}
+#sidebar{background:rgba(14,9,12,.76)!important;backdrop-filter:blur(10px)}
+#post-list .card,.card-wrapper{background:rgba(16,11,14,.78)!important;backdrop-filter:blur(6px)}
