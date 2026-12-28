@@ -1,0 +1,29 @@
+<!-- Dark Crimson Floating BGM Player -->
+<style>
+#g-bgm{position:fixed;right:76px;bottom:20px;z-index:9999;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;background:rgba(18,11,15,.86);backdrop-filter:blur(10px);border:1px solid rgba(217,75,75,.45);box-shadow:0 4px 16px rgba(0,0,0,.45);color:#f3e6e8;font:600 12px/1 'JetBrains Mono',monospace;user-select:none}
+#g-bgm.on{border-color:#d94b4b;box-shadow:0 0 14px rgba(217,75,75,.35)}
+#g-bgm button{width:28px;height:28px;border-radius:50%;border:none;background:#d94b4b;color:#fff;cursor:pointer;display:grid;place-items:center;font-size:12px;padding:0}
+#g-bgm button:hover{background:#ef5c5c}
+#g-bgm input[type=range]{width:62px;accent-color:#d94b4b;cursor:pointer}
+@media(max-width:576px){#g-bgm{right:14px;bottom:72px}#g-bgm input[type=range]{width:48px}}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  if(document.getElementById('g-bgm'))return;
+  const w=document.createElement('div');w.id='g-bgm';
+  w.innerHTML='<button id="g-bgm-btn" aria-label="Toggle music">&#9654;</button><span>BGM</span><input id="g-bgm-vol" type="range" min="0" max="1" step="0.05">';
+  document.body.appendChild(w);
+  const a=new Audio('/assets/audio/music.mp3');a.loop=true;
+  const b=document.getElementById('g-bgm-btn'),v=document.getElementById('g-bgm-vol');
+  const sv=parseFloat(localStorage.getItem('g_bgm_vol'));
+  a.volume=isNaN(sv)?0.35:sv;v.value=a.volume;
+  const st=parseFloat(localStorage.getItem('g_bgm_t'));
+  if(!isNaN(st))a.currentTime=st;
+  const sync=()=>{const on=!a.paused;w.classList.toggle('on',on);b.innerHTML=on?'&#10074;&#10074;':'&#9654;';};
+  b.onclick=()=>{if(a.paused){a.play().then(()=>{localStorage.setItem('g_bgm_on','1');sync();}).catch(()=>{});}else{a.pause();localStorage.setItem('g_bgm_on','0');sync();}};
+  v.oninput=()=>{a.volume=parseFloat(v.value);localStorage.setItem('g_bgm_vol',v.value);};
+  setInterval(()=>{if(!a.paused)localStorage.setItem('g_bgm_t',a.currentTime.toFixed(1));},1000);
+  window.addEventListener('beforeunload',()=>localStorage.setItem('g_bgm_t',a.currentTime.toFixed(1)));
+  if(localStorage.getItem('g_bgm_on')==='1'){a.play().then(sync).catch(sync);}else{sync();}
+});
+</script>
