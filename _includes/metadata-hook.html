@@ -5,7 +5,14 @@
 #g-bgm.on{border-color:#d94b4b;box-shadow:0 0 10px rgba(217,75,75,.35)}
 #g-bgm.float{position:fixed;top:8px;right:14px;z-index:9999}
 #g-bgm input[type=range]{width:68px;accent-color:#d94b4b;cursor:pointer;margin:0}
-@media(max-width:576px){#g-bgm input[type=range]{width:48px}}
+#g-enter{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(10,6,8,.56);backdrop-filter:blur(12px);cursor:pointer;transition:opacity .45s ease}
+#g-enter.hide{opacity:0;pointer-events:none}
+#g-enter-box{padding:34px 48px;border-radius:14px;background:rgba(18,10,14,.86);border:1px solid rgba(217,75,75,.45);box-shadow:0 12px 40px rgba(0,0,0,.6),0 0 24px rgba(217,75,75,.18);text-align:center;font-family:'JetBrains Mono',monospace;user-select:none}
+#g-enter-title{font-size:30px;font-weight:700;color:#fff;letter-spacing:.5px}
+#g-enter-title span{color:#d94b4b;margin-right:8px}
+#g-enter-line{height:1px;margin:16px 0 18px;background:linear-gradient(90deg,transparent,rgba(217,75,75,.65),transparent)}
+#g-enter-sub{font-size:13px;color:rgba(243,230,232,.85);letter-spacing:.6px;display:inline-flex;align-items:center;gap:8px}
+@media(max-width:576px){#g-bgm input[type=range]{width:48px}#g-enter-box{padding:26px 28px}#g-enter-title{font-size:24px}}
 </style>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
@@ -21,10 +28,20 @@ document.addEventListener('DOMContentLoaded',()=>{
   const st=parseFloat(localStorage.getItem('g_bgm_t'));
   if(!isNaN(st))a.currentTime=st;
   const sync=()=>w.classList.toggle('on',!a.paused&&a.volume>0);
-  const start=()=>{if(a.volume<=0)return;a.play().then(sync).catch(()=>{const u=()=>{if(a.volume>0)a.play().then(sync).catch(()=>{});document.removeEventListener('pointerdown',u);document.removeEventListener('keydown',u);};document.addEventListener('pointerdown',u,{once:true});document.addEventListener('keydown',u,{once:true});sync();});};
+  const unlock=()=>{if(a.volume>0&&a.paused)a.play().then(sync).catch(()=>{});};
+  if(sessionStorage.getItem('g_entered')!=='1'){
+    const ov=document.createElement('div');ov.id='g-enter';
+    ov.innerHTML='<div id="g-enter-box"><div id="g-enter-title"><span>&gt;_</span>gmozzff</div><div id="g-enter-line"></div><div id="g-enter-sub">[ click anywhere to enter ] <svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="2" y1="5" x2="2" y2="9"/><line x1="6" y1="2" x2="6" y2="12"/><line x1="10" y1="4" x2="10" y2="10"/><line x1="14" y1="6" x2="14" y2="8"/></svg></div></div>';
+    document.body.appendChild(ov);
+    const go=()=>{sessionStorage.setItem('g_entered','1');unlock();ov.classList.add('hide');setTimeout(()=>ov.remove(),460);document.removeEventListener('keydown',go);};
+    ov.addEventListener('click',go,{once:true});
+    document.addEventListener('keydown',go,{once:true});
+  }else if(a.volume>0){
+    a.play().then(sync).catch(()=>{const u=()=>{unlock();if(!a.paused){document.removeEventListener('click',u);document.removeEventListener('keydown',u);}};document.addEventListener('click',u);document.addEventListener('keydown',u);});
+  }
   v.oninput=()=>{const val=parseFloat(v.value);a.volume=val;localStorage.setItem('g_bgm_vol',v.value);if(val===0){a.pause();sync();}else if(a.paused){a.play().then(sync).catch(()=>{});}else{sync();}};
   setInterval(()=>{if(!a.paused)localStorage.setItem('g_bgm_t',a.currentTime.toFixed(1));},1000);
   window.addEventListener('beforeunload',()=>localStorage.setItem('g_bgm_t',a.currentTime.toFixed(1)));
-  start();
+  sync();
 });
 </script>
