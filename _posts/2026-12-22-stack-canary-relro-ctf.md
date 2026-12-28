@@ -1,59 +1,54 @@
 ---
 title: "Stack Canaries and RELRO in CTF Binary Triage"
 date: 2026-12-22 21:00:00 +0700
-description: "Understand stack-protector checks, the GNU_RELRO segment, lazy binding, and what canary leaks or full RELRO mean in an authorized CTF lab."
+description: "Quick notes on how stack canaries and RELRO actually work under the hood, and what to check beyond checksec output."
 categories: [CTF Notes, Pwn]
 tags: [stack-canary, relro, linux, ctf, pwn, binary-mitigations]
 ---
 
-Stack canaries and RELRO protect different pieces of a Linux process. A canary checks whether a stack frame's guard value changed before a protected function returns. RELRO changes the permissions of relocation-related data after the dynamic loader has written it.
+Running `checksec` on a challenge binary gives you a quick green/red summary, but it helps to know what stack canaries and RELRO actually protect and where their limits are.
 
-Knowing what each mitigation protects is more useful than treating a checksec summary as a yes/no answer.
+## Stack canaries
 
-## Stack protector: detect a changed stack guard
+When a function is compiled with stack protection, the prologue copies a guard value onto the stack right before the saved registers and return address. Before returning, the epilogue compares that slot against the expected guard. If they don't match, it jumps straight to `__stack_chk_fail`.
 
-When a compiler instruments a function, its prologue saves a guard value in the stack frame. Before returning, the function compares the saved value with the process's expected guard. If they differ, control goes to <code>__stack_chk_fail</code> instead of the normal return path.
+On Linux x86-64 with glibc, you'll usually see the guard loaded from `%fs:0x28`. Keep in mind that's a glibc/Linux detail, not a universal x86-64 rule; other libc implementations and architectures do it differently.
 
-On common Linux x86-64 builds using glibc, generated code often reads the thread-local guard through <code>%fs:0x28</code>. That offset is an implementation detail, not a universal x86-64 ABI rule. Other compilers, C libraries, and architectures can use different mechanisms.
+A canary is just a tripwire. It doesn't stop an out-of-bounds write from corrupting local variables before the guard, and not every function even gets one. `-fstack-protector-strong` instruments way more functions than the basic flag, so don't assume seeing `__stack_chk_fail` in imports means the specific function you care about is protected.
 
-A canary is a tripwire. It does not stop an out-of-bounds write from changing other data, and it is not present in every function. The compiler's stack-protector option controls which functions receive checks; <code>-fstack-protector-strong</code> covers more common stack-buffer cases than the basic option.
+What I usually check in disassembly:
 
-### What an analyst checks
+- Does the target function actually load and check the guard in its prologue/epilogue?
+- Can I leak it? On glibc x86-64 the lowest byte is usually `0x00` to stop casual string leaks (`puts`/`printf`), though overwriting that single null byte is a classic CTF trick when you have a print right after.
+- Does the crash happen inside `__stack_chk_fail`? Remember that only tells you the canary was touched at function exit, not which write caused it.
 
-- Look for a guard load in the function prologue and a comparison near the return.
-- Check whether the binary references <code>__stack_chk_fail</code>. That is a useful clue, but it does not prove that every interesting function is protected.
-- Track whether the bug can disclose the guard. On common glibc x86-64 systems, the low byte is zero, but that convention is not portable and should not be treated as a universal fact.
-- Determine which stack values the write can reach. A canary check usually runs at function exit, so a crash there identifies detection rather than the exact source of corruption.
+## RELRO (Partial vs. Full)
 
-In a CTF challenge, a canary leak can let a solver preserve the value while studying a separate control-flow bug. Without a reliable disclosure or a path that avoids the check, a straightforward overwrite that reaches the return address is likely to fail at the guard comparison.
+The dynamic loader needs writable memory while resolving symbols at startup. When you link with `-z relro`, the linker puts relocation structures in a `PT_GNU_RELRO` segment so the loader can flip those pages to read-only once startup finishes.
 
-## RELRO: protect relocation data after startup
+With lazy binding (the default), PLT imports aren't resolved until the first time you call them, so the `.got.plt` slots have to stay writable. That's **Partial RELRO**.
 
-The dynamic loader needs writable memory while applying relocations. The linker can mark a range as <code>PT_GNU_RELRO</code>; after startup relocations, the loader changes the covered pages to read-only.
+If you also pass `-z now`, the loader resolves every PLT import up front at startup (`BIND_NOW`) and marks the whole GOT read-only afterward. That's **Full RELRO**:
 
-With lazy binding, the loader resolves a PLT function when it is first called. The associated GOT slot must stay writable so the loader can store the final address. This is why <code>-z relro</code> without eager binding is commonly called partial RELRO.
-
-With eager binding, all PLT imports are resolved before normal application code runs. The loader can then protect more of the GOT. A common full-RELRO link command is:
-
-~~~bash
+```bash
 -Wl,-z,relro,-z,now
-~~~
+```
 
-The exact protected range depends on the linker and ELF layout. Check the program header and dynamic flags instead of relying only on section names.
+Don't trust section names alone; check the program headers and dynamic tags directly:
 
-~~~bash
+```bash
 readelf -lW ./lab | grep GNU_RELRO
 readelf -dW ./lab | grep -E 'BIND_NOW|FLAGS'
 readelf -rW ./lab
-~~~
+```
 
-Full RELRO blocks the classic technique of redirecting execution by overwriting a writable PLT GOT slot. It does not remove unrelated memory-safety bugs or prove that all writable data is harmless.
+Full RELRO kills the classic GOT overwrite, though obviously it does nothing against other bugs like heap corruption, stack pivots, or overwriting function pointers stored elsewhere in writable memory.
 
-## Reproduce the compiler output in a small lab
+## Checking the compiler output yourself
 
-This sample uses a bounded copy. It is suitable for examining compiler output without adding an unsafe input path:
+If you want to see both in action on a tiny test binary:
 
-~~~c
+```c
 #include <stdio.h>
 
 __attribute__((noinline))
@@ -66,31 +61,28 @@ static int copy_label(const char *source) {
 int main(void) {
     return copy_label("firmware-lab");
 }
-~~~
+```
 
-Build it with stack protection, PIE, and full RELRO:
+Compile with stack protector, PIE, and full RELRO, then inspect it:
 
-~~~bash
-gcc -O0 -g -fstack-protector-strong -fPIE -pie \
-    -Wl,-z,relro,-z,now -o lab lab.c
+```bash
+gcc -O0 -g -fstack-protector-strong -fPIE -pie     -Wl,-z,relro,-z,now -o lab lab.c
 
 readelf -hW ./lab
 readelf -lW ./lab
 readelf -dW ./lab
 objdump -d ./lab
-~~~
+```
 
-Inspect <code>copy_label</code> for a stack-guard save and check before return. The disassembly can vary with compiler version and optimization level, so compare the control flow rather than looking for one exact instruction sequence.
+Look at `copy_label` in `objdump` and you'll see the `%fs:0x28` load at the top and the `xor`/`je`/`call __stack_chk_fail` check right before `ret`.
 
-## Think about the protections together
+## Quick triage summary
 
-A useful triage table separates the mechanisms:
-
-| Mitigation | Main effect | Question to ask |
+| Mitigation | What it stops | First question to ask |
 | :--- | :--- | :--- |
-| Stack protector | Detects a changed stack guard before return | Can the affected function be corrupted without crossing the check, or is there a lab-contained disclosure? |
-| RELRO + NOW | Makes the covered relocation data read-only after startup | Is the proposed target actually a writable relocation slot? |
-| PIE and ASLR | Randomize code and mapping addresses at runtime | Which addresses are link-time values, and which require a runtime leak? |
-| NX | Prevents execution from non-executable data pages | Which existing executable code paths are reachable? |
+| Stack canary | Blind stack overwrites past the guard | Can I leak the canary, or is the target function unprotected? |
+| Full RELRO | Overwriting GOT entries | Is there another writable target (stack, heap, hooks, function pointers)? |
+| PIE + ASLR | Hardcoded code/libc addresses | Where can I get a runtime leak? |
+| NX | Running shellcode on the stack/heap | What existing code paths or ROP gadgets are available? |
 
-For authorized CTF work, record what the binary actually enables, inspect the relevant function and program headers, and test a hypothesis only against the challenge binary. A canary and RELRO are separate defenses; bypassing one does not disable the other.
+Each mitigation is independent, so bypassing one doesn't magically turn off the others. Check the actual disassembly and program headers instead of guessing from a one-line `checksec` banner.

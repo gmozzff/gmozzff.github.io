@@ -1,78 +1,67 @@
 ---
 title: "ELF Relocations and PLT/GOT Internals on x86-64"
 date: 2026-12-22 19:00:00 +0700
-description: "A practical guide to dynamic ELF relocations, R_X86_64_JUMP_SLOT, PLT/GOT resolution, PIE load bias, and RELRO."
+description: "How dynamic imports get resolved on Linux x86-64: .rela.plt, R_X86_64_JUMP_SLOT, lazy binding, PIE load bias, and RELRO."
 categories: [CTF Notes, Binary Analysis]
 tags: [elf, linux, x86-64, relocation, plt, got, dynamic-linking]
 ---
 
-Dynamic imports in an ELF executable are connected to shared-library functions at runtime. On Linux x86-64, the relocation records, Global Offset Table (GOT), Procedure Linkage Table (PLT), and dynamic loader cooperate to resolve those calls.
+When a dynamically linked Linux binary calls something like `puts`, it doesn't know where `puts` lives in libc until runtime. On x86-64, the relocation table, PLT, GOT, and dynamic loader (`ld.so`) wire that call up for you.
 
-This note follows one imported function from the executable's relocation table to its resolved address. It focuses on common x86-64 ELF files; linker flags and newer PLT layouts can change the exact instructions.
+Here's a short reference on how one imported call actually travels from the relocation entry to libc.
 
-## The records behind an imported call
+## Relocation records
 
-A dynamically linked executable usually has relocation records in sections such as <code>.rela.dyn</code> and <code>.rela.plt</code>. At runtime, the loader primarily follows dynamic tags, including <code>DT_JMPREL</code>, <code>DT_PLTRELSZ</code>, and <code>DT_PLTREL</code>. Section names are useful when inspecting a file, but the dynamic tags are what make the tables discoverable at runtime.
+In an ELF64 binary, dynamic relocations usually sit in `.rela.dyn` and `.rela.plt`. Section names are handy when reading a file statically, but at runtime `ld.so` looks at dynamic tags (`DT_JMPREL`, `DT_PLTRELSZ`, `DT_PLTREL`) instead.
 
-An x86-64 <code>Elf64_Rela</code> record has three fields:
+Each `Elf64_Rela` entry has three fields:
 
-| Field | Meaning |
+| Field | What it holds |
 | :--- | :--- |
-| <code>r_offset</code> | The virtual address of the location to update. For a position-independent object, add the object's load bias at runtime. |
-| <code>r_info</code> | Packs the dynamic-symbol index and relocation type. The upper 32 bits hold the symbol index; the lower 32 bits hold the type. |
-| <code>r_addend</code> | The explicit addend used by the relocation formula. |
+| `r_offset` | Virtual address to patch (add the load bias at runtime if PIE/shared object) |
+| `r_info` | Upper 32 bits = dynamic symbol index, lower 32 bits = relocation type |
+| `r_addend` | Explicit addend for the relocation calculation |
 
-A typical imported function uses <code>R_X86_64_JUMP_SLOT</code>. Its <code>r_offset</code> identifies the GOT slot used by the PLT entry. A symbol reference in <code>.rela.dyn</code> may instead use <code>R_X86_64_GLOB_DAT</code>, which also fills a GOT slot but is normally resolved during startup.
+Normal imported functions use `R_X86_64_JUMP_SLOT`, where `r_offset` points directly to that function's GOT slot. Global data or eager references in `.rela.dyn` typically use `R_X86_64_GLOB_DAT`.
 
-## Lazy binding, one call at a time
+## How lazy binding works
 
-With lazy binding enabled, the first call to an imported function takes a longer path:
+With lazy binding enabled, the first call to an imported function takes a detour:
 
-1. The caller branches to the function's PLT entry.
-2. The PLT entry jumps through its GOT slot. Before resolution, the slot routes execution back into the PLT resolver sequence.
-3. The PLT resolver passes the corresponding relocation index to the dynamic loader.
-4. The loader looks up the symbol using the dynamic symbol and string tables, then writes the resolved address into the GOT slot.
-5. The call proceeds to the shared-library implementation. Later calls use the updated slot.
+1. Code calls the function's PLT stub.
+2. The PLT stub jumps indirectly through its GOT slot. Before resolution, that slot just points back into the next instruction of the PLT stub.
+3. The stub pushes the relocation index and jumps to `PLT0`, which calls into `ld.so`.
+4. `ld.so` resolves the symbol name and overwrites the GOT slot with the real address in libc.
+5. Execution continues into libc. Every call after that jumps straight through the updated GOT slot.
 
-The exact stub is not a stable byte pattern. Classic PLT entries often contain an indirect jump, a relocation index, and a branch to PLT0. Newer toolchains can use <code>.plt.sec</code>, Intel CET's <code>endbr64</code>, or linker-specific layouts. Confirm addresses with the relocation table and disassembly instead of assuming a fixed PLT stride.
+One thing to watch out for: modern toolchains often use `.plt.sec` and Intel CET `endbr64` instructions, so PLT entry sizes and layouts aren't always the classic 16-byte stubs from old tutorials. Always check `readelf` and the actual disassembly rather than assuming a fixed stride.
 
-## Inspect a binary
+## Commands to inspect a binary
 
-Use read-only tools to compare the relocation, dynamic-tag, and instruction views:
-
-~~~bash
+```bash
 readelf -dW ./chall | grep -E 'JMPREL|PLTRELSZ|PLTREL|BIND_NOW'
 readelf -rW ./chall
 readelf -SW ./chall | grep -E '\.plt|\.got'
 objdump -d -j .plt -j .plt.sec ./chall
-~~~
+```
 
-A relocation line may resemble this abbreviated form:
+A typical jump-slot entry looks like this:
 
-~~~text
+```text
 000000004018  000300000007 R_X86_64_JUMP_SLOT 0000000000000000 puts + 0
-~~~
+```
 
-The offset is the GOT slot's link-time virtual address. It is not necessarily a file offset, nor is it the process's final absolute address. For a PIE or shared object, the runtime address is the load bias plus <code>r_offset</code>. Use the program headers to map virtual addresses to file bytes.
+Here `0x4018` is the link-time virtual address of `puts`'s GOT slot, not a file offset. If the binary is PIE, the real address in GDB will be `pie_base + 0x4018`.
 
-## Where RELRO changes the picture
+## Where RELRO fits in
 
-The dynamic loader needs to write relocation results. A binary linked with <code>-z relro</code> marks a range described by <code>PT_GNU_RELRO</code> for read-only protection after relocation. With lazy binding, unresolved PLT slots still need writes later, so the linker leaves the relevant GOT area writable.
+Because `ld.so` has to write resolved addresses into the GOT, linking with `-z relro` marks the `PT_GNU_RELRO` range read-only after startup, while leaving `.got.plt` writable if lazy binding is still on (Partial RELRO).
 
-Adding eager binding with <code>-z now</code> resolves PLT entries at startup. The loader can then protect the GOT portion covered by RELRO. This combination is commonly called full RELRO:
+Adding `-z now` (`-Wl,-z,relro,-z,now`) forces `ld.so` to resolve all PLT entries at startup so the GOT can be locked down read-only too (Full RELRO). That takes GOT overwrites off the table, though PIE and ASLR are still separate checks.
 
-~~~bash
--Wl,-z,relro,-z,now
-~~~
+## Quick check order when reversing
 
-Full RELRO removes the classic writable-GOT target from the usual CTF playbook. It does not prevent every memory-corruption bug, and it does not make code or data addresses predictable. PIE and ASLR remain separate protections.
-
-## A compact analysis checklist
-
-- Locate <code>DT_JMPREL</code> and the associated relocation size.
-- Match each <code>R_X86_64_JUMP_SLOT</code> symbol to its GOT slot.
-- Disassemble the corresponding PLT entry and note whether the file uses lazy binding or an eager-binding layout.
-- Check <code>PT_GNU_RELRO</code> and <code>BIND_NOW</code> together; a section name alone does not prove runtime permissions.
-- Account for the PIE load bias before comparing static and runtime addresses.
-
-These relationships make relocation tables useful for binary triage, debugging, and authorized CTF analysis. They also explain why a tool can report a GOT slot reliably while treating a guessed PLT address as a heuristic.
+1. Check `DT_JMPREL` and `readelf -rW` to map each `R_X86_64_JUMP_SLOT` to its GOT slot.
+2. Disassemble `.plt` / `.plt.sec` to see whether lazy or eager binding is in use.
+3. Verify `PT_GNU_RELRO` and `BIND_NOW` together instead of trusting section names.
+4. Remember to add the PIE base before comparing static `readelf` offsets with GDB addresses.

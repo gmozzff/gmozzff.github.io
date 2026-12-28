@@ -13,7 +13,7 @@ pin: true
 
 ![REV03 Challenge Description](/assets/img/posts/csc-2026-final-rev03/img-00.png)
 
-The challenge provides a flash dump from a smart safe running on an **ESP32-C3**, which requires the right token to unlock. The token goes through a custom transformation before being compared, and the flag itself is encrypted with AES — so locating the token verification logic is only half the battle.
+The challenge provides a flash dump from a smart safe running on an **ESP32-C3**, which requires the right token to unlock. The token goes through a custom transformation before being compared, and the flag itself is encrypted with AES, so finding the token check only gets us halfway there.
 
 For firmware inspection I used a hex editor and **Ghidra**, and wrote the solver in **Python**.
 
@@ -27,13 +27,13 @@ Before jumping straight into Ghidra, let's inspect the dump first:
 
 The file is exactly **4 MB**. Output from `file` isn't very trustworthy here, so I switched to inspecting the raw hex.
 
-The first byte is `0xe9` — the standard ESP image magic. On an ESP32-C3, however, both the bootloader at `0x0` and the application image start with `0xe9`, so that byte alone doesn't tell us whether this is a standalone app or a full flash dump.
+The first byte is `0xe9`, the standard ESP image magic. On an ESP32-C3, however, both the bootloader at `0x0` and the application image start with `0xe9`, so that byte alone doesn't tell us whether this is a standalone app or a full flash dump.
 
-The exact 4 MB size strongly points to a full flash dump (compiled app images have irregular sizes, whereas SPI flash chips come in 2/4/8/16 MB — and 4 MB is standard on ESP32-C3). If it's a full dump, the partition table should sit at `0x8000`:
+The exact 4 MB size strongly points to a full flash dump (compiled app images have irregular sizes, whereas SPI flash chips come in 2/4/8/16 MB, with 4 MB being standard on ESP32-C3). If it's a full dump, the partition table should sit at `0x8000`:
 
 ![Partition table at 0x8000](/assets/img/posts/csc-2026-final-rev03/img-02.png)
 
-Sure enough, the partition table is right at `0x8000`, giving us the following layout:
+The partition table is indeed at `0x8000`, giving us the following layout:
 
 | Partition | Offset | Purpose |
 | :--- | :--- | :--- |
@@ -63,13 +63,13 @@ The strings already sketch out the behavior: the firmware prompts for a token an
 
 ### Selecting the Architecture
 
-Now we load `app.bin` into Ghidra. Unlike older Xtensa-based ESP32 chips, the **ESP32-C3** uses **32-bit RISC-V**, so we must select 32-bit little-endian RISC-V with compressed instructions enabled — picking the wrong language will produce garbage disassembly:
+Now we load `app.bin` into Ghidra. Unlike older Xtensa-based ESP32 chips, the **ESP32-C3** uses **32-bit RISC-V**, so we must select 32-bit little-endian RISC-V with compressed instructions enabled, otherwise the disassembly turns into garbage:
 
 ![Selecting RISC-V 32-bit little-endian in Ghidra](/assets/img/posts/csc-2026-final-rev03/img-06.png)
 
 Select **`RISCV / default / 32 / little / gcc`** (the second entry).
 
-Because we imported a raw binary, Ghidra maps the entire file starting at `0x0`. In reality, the code executes at `0x42000020`, while instructions like `lui a0, 0x3c034` reference read-only data in `0x3c03xxxx`. Since the two regions are far apart, rebasing the whole file won't work — we need to map each segment individually.
+Because we imported a raw binary, Ghidra maps the entire file starting at `0x0`. In reality, the code executes at `0x42000020`, while instructions like `lui a0, 0x3c034` reference read-only data in `0x3c03xxxx`. Since the two regions are far apart, rebasing the whole file won't work, so we need to map each segment individually.
 
 ### Remapping Memory Segments
 
@@ -135,7 +135,7 @@ out[block + i] = (uint8_t)acc;
 
 Each output byte is the dot product of an 8-byte input block with a row of `matrix`, truncated to 1 byte (i.e., modulo 256).
 
-`matrix` points to `0x3fc8f40c`, which holds the 64-byte `b3` blob — an exact 8×8 matrix. This is a **Hill cipher modulo 256**: given the key matrix (`b3`) and ciphertext (`b0`), inverting the matrix mod 256 directly recovers the token.
+`matrix` points to `0x3fc8f40c`, which holds the 64-byte `b3` blob (an 8x8 matrix). This is a **Hill cipher modulo 256**: given the key matrix (`b3`) and ciphertext (`b0`), inverting the matrix mod 256 directly recovers the token.
 
 One important detail: incomplete trailing blocks are padded with `'A'` (`0x41`) instead of `0x00`, so we must strip trailing `'A'` bytes after decryption (and pad with `'A'` when re-verifying).
 

@@ -1,13 +1,14 @@
 ---
-title: "Quick ELF Binary Triage Checklist for CTF Reverse Engineering & Pwn"
+title: "Quick ELF Triage Checklist for CTF RE & Pwn"
+description: "The short 2-minute checklist I run on Linux ELF binaries before opening Ghidra or GDB."
 date: 2026-12-15 20:00:00 +0700
 categories: [CTF Notes, Pwn]
 tags: [ctf, pwn, reverse-engineering, elf, gdb]
 ---
 
-Before opening Ghidra, IDA, or setting breakpoints in GDB, spending two minutes on structured triage quickly reveals the attack surface and prevents chasing dead ends.
+Before firing up Ghidra or setting breakpoints in GDB, spending two minutes on basic triage usually saves a lot of wasted time. This is the quick order I run through on Linux ELF challenges.
 
-## 1. Check Architecture, Format, and Mitigations
+## 1. Arch, format, and mitigations
 
 Start with `elfscope` (or `file` + `checksec`):
 
@@ -15,27 +16,27 @@ Start with `elfscope` (or `file` + `checksec`):
 elfscope ./chall --strings --string-filter "(flag\{|/bin/sh)"
 ```
 
-Key signals to look for immediately:
+What I look for right away:
 
-| Mitigation | What `Disabled` / `None` Typically Suggests |
+| Mitigation | If disabled / partial |
 | :--- | :--- |
-| **NX Disabled** | Executable stack (`RWX`) — check whether direct shellcode execution is viable |
-| **Canary Disabled** | Stack buffer overflows can directly overwrite Saved RBP / Return Address |
-| **PIE Disabled** | Fixed code/PLT/GOT addresses (`0x40xxxx`) — simplifies building ROP chains without a binary base leak |
-| **RELRO None / Partial** | Writable GOT entries — consider **GOT Overwrite** (e.g., via Format String or arbitrary write primitives) |
+| NX disabled | Stack is RWX; check if direct shellcode works |
+| Canary disabled | Stack overflows can hit saved RBP / return address directly |
+| PIE disabled | Fixed code/PLT/GOT addresses (`0x40xxxx`); no binary leak needed for ROP |
+| RELRO none / partial | GOT is writable; GOT overwrite might be on the table |
 
-## 2. Inspect Imported Symbols and Static Strings
+## 2. Imports and strings
 
-- Look for unbounded input sinks (`gets`, `strcpy`, `scanf("%s")`, or `read` calls exceeding buffer capacity).
-- Check format sinks (`printf(buf)`, `fprintf`) for potential **Format String** vulnerabilities.
-- Scan for built-in win targets (`system`, `execve`, `win`) or useful strings like `/bin/sh` in `.rodata`.
+- Check for classic unsafe input calls (`gets`, `strcpy`, `scanf("%s")`, or `read` with a size larger than the buffer).
+- Check `printf(buf)` / `fprintf` calls for format string bugs.
+- Look for obvious win helpers (`system`, `execve`, `win`) or `/bin/sh` sitting in `.rodata`.
 
-## 3. Check Entropy & Packing Indicators
+## 3. Entropy and packers
 
-If the overall binary or an unusual section has Shannon entropy `>= 7.00`, it is likely packed (e.g., UPX) or contains encrypted/compressed payloads. Check `strings` for `UPX!` signatures and unpack before diving into the decompiler.
+If overall entropy or a code section is `>= 7.00`, it's probably packed (UPX, etc.) or holding encrypted data. Check `strings` for `UPX!` and unpack it before wasting time in the decompiler.
 
-## 4. Move Into Static & Dynamic Analysis
+## 4. Jump into Ghidra and GDB
 
-1. Load the binary in **Ghidra** or **IDA** to trace `main`, map buffer sizes, and inspect control-flow conditions.
-2. Debug dynamically with **GDB (`pwndbg` / `PEDA`)** to measure exact `RIP` offsets using cyclic patterns and verify live stack/heap layouts.
-3. Structure your `pwntools` exploit script with clean `LOCAL`, `GDB`, and `REMOTE` modes for reproducible testing.
+- Open the binary in Ghidra or IDA, trace `main`, check buffer sizes and branch conditions.
+- Use GDB (`pwndbg` / `GEF`) with cyclic patterns to verify exact RIP offsets and stack/heap layout.
+- Keep your `pwntools` script split into `LOCAL`, `GDB`, and `REMOTE` modes so switching to the remote target doesn't break anything.

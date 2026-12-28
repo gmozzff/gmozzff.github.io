@@ -1,27 +1,24 @@
 ---
-title: "elfscope: Building a Zero-Dependency ELF Binary Triage Tool in Python"
+title: "elfscope: A Zero-Dependency ELF Triage CLI in Python"
+description: "A small pure-Python CLI tool I wrote to replace running file, checksec, readelf, strings, and entropy checks by hand."
 date: 2026-12-15 21:00:00 +0700
 categories: [Security Tools, Binary Analysis]
 tags: [elf, reverse-engineering, pwn, python, tools]
 ---
 
-Welcome to my technical blog — a space for **Reverse Engineering**, **Binary Exploitation (Pwn)** notes, and CTF writeups.
+Every time I open a new Linux pwn or RE challenge, the first two minutes are always the exact same loop: `file`, `checksec`, `readelf`, `strings`, and checking whether any section looks packed.
 
-To kick things off, I'm sharing **[`elfscope`](https://github.com/gmozzff/elfscope)**, a lightweight CLI tool written purely with the Python Standard Library (zero third-party runtime dependencies) that automates initial ELF32/ELF64 binary triage in a single command.
+I wrote [elfscope](https://github.com/gmozzff/elfscope) to pack all of that into a single command using only the Python standard library, so it works out of the box on Linux, Kali, and WSL without installing anything extra.
 
-## Why Build `elfscope`?
+## What it checks
 
-Whenever you start a CTF Pwn or Reverse Engineering challenge, the first two minutes are always the same: running `file`, `checksec`, `readelf`, `strings`, and checking section entropy for signs of packing. `elfscope` combines all of these checks into one portable tool that runs out of the box on Linux, Kali, and WSL without installing external dependencies.
+- **ELF32/64 headers:** endianness, arch, entry point, interpreter, `DT_NEEDED` libraries, and `.dynsym` / `.symtab` symbols.
+- **Mitigations:** RELRO (Full/Partial/None), Stack Canary, NX, PIE, `FORTIFY_SOURCE`, `RPATH`/`RUNPATH`, and whether the binary is stripped.
+- **Interesting symbols & strings:** highlights common sinks/targets (`gets`, `strcpy`, `sprintf`, `printf`, `system`, `mprotect`, etc.) and pulls ASCII strings with file offsets and regex filtering.
+- **Section entropy:** calculates Shannon entropy per section and flags anything `>= 7.00` that might be packed or encrypted.
+- **Output formats:** colored terminal output by default, plus `--json` for scripts and `--markdown` for writeups.
 
-## Key Features
-
-- **Pure-Python ELF32 & ELF64 Parser:** Reads little-endian and big-endian headers directly to extract architecture, entry point, interpreter, linked libraries (`DT_NEEDED`), and symbol tables (`.dynsym`, `.symtab`).
-- **Exploit Mitigation Checks:** Evaluates `RELRO` (Full/Partial/None), `Stack Canary`, `NX`, `PIE/DSO`, `FORTIFY_SOURCE`, `RPATH/RUNPATH`, and `Stripped` status.
-- **Dangerous Symbol & String Scanning:** Flags high-interest functions (`gets`, `strcpy`, `sprintf`, `printf`, `system`, `mprotect`, etc.) and extracts printable ASCII strings with exact file offsets and regex filtering.
-- **Section Shannon Entropy:** Computes per-section and full-file entropy (`0.00–8.00`), highlighting sections at `>= 7.00` that may indicate packing or encryption.
-- **Flexible Output Formats:** Supports ANSI-colored terminal output, structured `--json` for scripting, and `--markdown` ready to paste directly into CTF writeups.
-
-## Quick Example
+## Quick usage
 
 ```bash
 git clone https://github.com/gmozzff/elfscope.git
@@ -29,4 +26,4 @@ cd elfscope
 PYTHONPATH=src python3 -m elfscope ./challenge --strings --string-filter "/bin/sh"
 ```
 
-Check out the full source code, tests, and documentation on [github.com/gmozzff/elfscope](https://github.com/gmozzff/elfscope).
+Source code and tests are up at [github.com/gmozzff/elfscope](https://github.com/gmozzff/elfscope).

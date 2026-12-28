@@ -4,24 +4,23 @@ icon: fas fa-info-circle
 order: 4
 ---
 
-Hi, I'm **gmozzff** — a **Reverse Engineering**, **Binary Exploitation (Pwn)**, and **Embedded Firmware** enthusiast and software developer.
+I'm **gmozzff** (`0xT4mR3v`), a student in Vietnam mostly focused on reverse engineering, binary exploitation (pwn), and embedded firmware.
 
-## What You'll Find Here
+This site is where I drop CTF writeups, low-level notes I don't want to forget, and small CLI tools I build for my own workflow.
 
-- **CTF Writeups (RE, Pwn & Firmware):** Walkthroughs covering x86/x64 and RISC-V analysis, ESP32-C3 firmware reversing, exploit mitigations (`NX`, `PIE`, `Canary`, `RELRO`), and exploit scripting.
-- **Low-Level Notes:** Practical notes on ELF internals, dynamic linking (`PLT`/`GOT`), core dumps, and memory layouts.
-- **Zero-Dependency Security Tools:** Pure Python 3.9+ CLI utilities built with the standard library only:
-  - [`elfscope`](https://github.com/gmozzff/elfscope) — Linux ELF32/64 binary triage, checksec mitigations, entropy, and dangerous symbols.
-  - [`espkit`](https://github.com/gmozzff/espkit) — ESP32 / ESP32-C3 firmware partition table, `0xE9` image, Ghidra memory map, and NVS analysis.
-  - [`corelens`](https://github.com/gmozzff/corelens) — Static Linux ELF core dump and `NT_FILE` mapping inspector.
-  - [`ropfind`](https://github.com/gmozzff/ropfind) — Heuristic ROP gadget finder for x86-64, x86, RISC-V, and AArch64 ELF binaries.
-  - [`pwnlab`](https://github.com/gmozzff/pwnlab) — Offline ELF runtime triage (Build-ID, RPATH/RUNPATH, glibc) and CTF workspace scaffolding.
-  - [`binhash`](https://github.com/gmozzff/binhash) — Static crypto signature, Shannon entropy, and packer triage for ELF, PE, and raw binaries.
+## Tools
 
-## Core Toolkit
+Everything under [github.com/gmozzff](https://github.com/gmozzff) is written in pure Python 3.9+ using only the standard library so it runs anywhere without pip:
 
-- **Languages:** `C`, `C++`, `Python`, `Bash`
-- **RE & Pwn:** `GDB (pwndbg / GEF)`, `pwntools`, `Ghidra`, `IDA`
-- **Environment:** `Linux`, `Kali Linux`, `Docker`, `VS Code`, `Vim`
+- **elfscope**: quick Linux ELF32/64 triage (checksec, entropy, dangerous symbols, strings).
+- **espkit**: ESP32 / ESP32-C3 partition tables, `0xE9` app headers, NVS dumps, and Ghidra map scripts.
+- **corelens**: static Linux ELF core dump and `NT_FILE` mapping inspection.
+- **ropfind**: fast heuristic ROP gadget search for x86-64, x86, RISC-V, and AArch64.
+- **pwnlab**: offline ELF runtime checks (Build-ID, RPATH/RUNPATH, glibc) and challenge folder setup.
+- **binhash**: crypto constant scanning, Shannon entropy, and packer checks for ELF, PE, and raw files.
 
-> *"Read the assembly. Question the assumptions. Break to understand."*
+## Daily Setup
+
+- **Languages:** C, C++, Python, Bash
+- **RE / Pwn:** GDB (pwndbg / GEF), pwntools, Ghidra, IDA
+- **Environment:** Linux, Kali, Docker, VS Code, Vim

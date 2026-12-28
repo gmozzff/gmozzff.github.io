@@ -1,6 +1,6 @@
 ---
-title: "CSC 2026: Third Prize in Group B (Jeopardy) with ECSC C3l3st WYv3rn"
-description: "Our team ECSC C3l3st WYv3rn from Electric Power University (EPU) earned Third Prize in Group B (Jeopardy) at the National Cybersecurity Student Contest 2026 (Sinh viên An ninh mạng 2026)."
+title: "CSC 2026: Third Prize in Group B with ECSC C3l3st WYv3rn"
+description: "Our team ECSC C3l3st WYv3rn from Electric Power University (EPU) won Third Prize in Group B (Jeopardy) at CSC 2026."
 date: 2026-12-28 10:00:00 +0700
 categories: [CTF, Achievements]
 tags: [csc-2026, ctf, jeopardy, epu, reverse-engineering, pwn, nca]
@@ -9,23 +9,15 @@ image:
   alt: "Certificate of Merit — Third Prize in Group B (Jeopardy), Cyber Student Contest 2026 (ECSC C3l3st WYv3rn, Electric Power University)"
 ---
 
-## Overview
+Our team **ECSC C3l3st WYv3rn** from Electric Power University (EPU) took **Third Prize in Group B (Jeopardy)** at **Sinh viên An ninh mạng 2026** (CSC 2026), organized by the National Cybersecurity Association of Vietnam (NCA).
 
-Our team **ECSC C3l3st WYv3rn** representing **Electric Power University (EPU)** earned **Third Prize in Group B (Jeopardy)** at the **Cyber Student Contest 2026** (*Sinh viên An ninh mạng 2026*), organized by the **National Cybersecurity Association of Vietnam (NCA)**.
+The Certificate of Merit was issued under Decision No. 86/QĐ-NCA on October 16, 2026.
 
-The official Certificate of Merit was awarded under **Decision No. 86/QĐ-NCA** (dated October 16, 2026), signed on behalf of the NCA Chairman by Lieutenant General Lê Xuân Minh, Executive Vice Chairman of NCA and Director of the Department of Cybersecurity and High-Tech Crime Prevention.
+## Team
 
-## Team Roster
+- Nguyễn Đức Tâm
+- Phạm Minh Đức
+- Vũ Quốc Tuấn
+- Nguyễn Việt Thảo
 
-| Member | Role / Handle |
-| :--- | :--- |
-| **Nguyễn Đức Tâm** | ECSC C3l3st WYv3rn |
-| **Phạm Minh Đức** | ECSC C3l3st WYv3rn |
-| **Vũ Quốc Tuấn** | ECSC C3l3st WYv3rn |
-| **Nguyễn Việt Thảo** | ECSC C3l3st WYv3rn |
-
-## Competition Highlights
-
-- **Format:** Jeopardy-style CTF (Group B) covering Reverse Engineering, Binary Exploitation (Pwn), Web, Crypto, and Forensics.
-
-Huge thanks to my teammates at **ECSC C3l3st WYv3rn** and our instructors at **EPU** for the support throughout the competition.
+Group B ran in standard Jeopardy format across Reverse Engineering, Pwn, Web, Crypto, and Forensics. Glad we managed to pull off a podium finish together, and thanks to our instructors at EPU for backing the team throughout the season.
