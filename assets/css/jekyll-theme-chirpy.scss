@@ -204,7 +204,7 @@ footer {
 /* bg */
 body{background:#0e090c!important}
 #main-wrapper{position:relative;background:transparent!important;z-index:0}
-#main-wrapper::before{content:'';position:fixed;inset:0 0 0 260px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(10,6,8,.56),rgba(10,6,8,.72)),url('/assets/img/bg.png') center/cover no-repeat}
+#main-wrapper::before{content:'';position:fixed;inset:0 0 0 260px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(10,6,8,.56),rgba(10,6,8,.72)),url('/assets/img/bg2.png') center/cover no-repeat}
 @media(max-width:849px){#main-wrapper::before{inset:0}}
 #topbar-wrapper{background:rgba(14,9,12,.76)!important;backdrop-filter:blur(10px)}
 #sidebar{background:rgba(14,9,12,.94)!important}
