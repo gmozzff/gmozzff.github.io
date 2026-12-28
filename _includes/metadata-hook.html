@@ -1,32 +1,30 @@
 <!-- Dark Crimson Floating BGM Player -->
 <style>
-#g-bgm{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 4px;margin-left:10px;flex-shrink:0;border-radius:999px;background:rgba(18,11,15,.9);border:1px solid rgba(217,75,75,.45);color:#f3e6e8;font:600 11px/1 'JetBrains Mono',monospace;user-select:none}
+#search{margin-left:auto!important;margin-right:10px!important}
+#g-bgm{display:inline-flex;align-items:center;height:32px;padding:0 10px;flex-shrink:0;border-radius:999px;background:rgba(18,11,15,.9);border:1px solid rgba(217,75,75,.45);user-select:none}
 #g-bgm.on{border-color:#d94b4b;box-shadow:0 0 10px rgba(217,75,75,.35)}
-#g-bgm.float{position:fixed;top:8px;right:14px;z-index:9999;margin-left:0}
-#g-bgm button{width:24px;height:24px;border-radius:50%;border:none;background:#d94b4b;color:#fff;cursor:pointer;display:grid;place-items:center;font-size:10px;padding:0}
-#g-bgm button:hover{background:#ef5c5c}
-#g-bgm input[type=range]{width:52px;accent-color:#d94b4b;cursor:pointer}
-@media(max-width:576px){#g-bgm span{display:none}#g-bgm input[type=range]{width:42px}}
+#g-bgm.float{position:fixed;top:8px;right:14px;z-index:9999}
+#g-bgm input[type=range]{width:68px;accent-color:#d94b4b;cursor:pointer;margin:0}
+@media(max-width:576px){#g-bgm input[type=range]{width:48px}}
 </style>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
   if(document.getElementById('g-bgm'))return;
   const w=document.createElement('div');w.id='g-bgm';
-  w.innerHTML='<button id="g-bgm-btn" aria-label="Toggle music">&#9654;</button><span>BGM</span><input id="g-bgm-vol" type="range" min="0" max="1" step="0.05">';
+  w.innerHTML='<input id="g-bgm-vol" type="range" min="0" max="1" step="0.05" aria-label="Volume">';
   const bar=document.getElementById('topbar');
   if(bar){bar.appendChild(w);}else{w.classList.add('float');document.body.appendChild(w);}
   const a=new Audio('/assets/audio/music.mp3');a.loop=true;
-  const b=document.getElementById('g-bgm-btn'),v=document.getElementById('g-bgm-vol');
+  const v=document.getElementById('g-bgm-vol');
   const sv=parseFloat(localStorage.getItem('g_bgm_vol'));
   a.volume=isNaN(sv)?0.35:sv;v.value=a.volume;
   const st=parseFloat(localStorage.getItem('g_bgm_t'));
   if(!isNaN(st))a.currentTime=st;
-  const sync=()=>{const on=!a.paused;w.classList.toggle('on',on);b.innerHTML=on?'&#10074;&#10074;':'&#9654;';};
-  const play=()=>{if(localStorage.getItem('g_bgm_on')==='0')return;a.play().then(()=>{localStorage.setItem('g_bgm_on','1');sync();}).catch(()=>{const u=()=>{if(localStorage.getItem('g_bgm_on')!=='0')a.play().then(()=>{localStorage.setItem('g_bgm_on','1');sync();}).catch(()=>{});document.removeEventListener('pointerdown',u);document.removeEventListener('keydown',u);};document.addEventListener('pointerdown',u,{once:true});document.addEventListener('keydown',u,{once:true});sync();});};
-  b.onclick=(e)=>{e.stopPropagation();if(a.paused){localStorage.setItem('g_bgm_on','1');a.play().then(sync).catch(()=>{});}else{a.pause();localStorage.setItem('g_bgm_on','0');sync();}};
-  v.oninput=()=>{a.volume=parseFloat(v.value);localStorage.setItem('g_bgm_vol',v.value);};
+  const sync=()=>w.classList.toggle('on',!a.paused&&a.volume>0);
+  const start=()=>{if(a.volume<=0)return;a.play().then(sync).catch(()=>{const u=()=>{if(a.volume>0)a.play().then(sync).catch(()=>{});document.removeEventListener('pointerdown',u);document.removeEventListener('keydown',u);};document.addEventListener('pointerdown',u,{once:true});document.addEventListener('keydown',u,{once:true});sync();});};
+  v.oninput=()=>{const val=parseFloat(v.value);a.volume=val;localStorage.setItem('g_bgm_vol',v.value);if(val===0){a.pause();sync();}else if(a.paused){a.play().then(sync).catch(()=>{});}else{sync();}};
   setInterval(()=>{if(!a.paused)localStorage.setItem('g_bgm_t',a.currentTime.toFixed(1));},1000);
   window.addEventListener('beforeunload',()=>localStorage.setItem('g_bgm_t',a.currentTime.toFixed(1)));
-  play();
+  start();
 });
 </script>
