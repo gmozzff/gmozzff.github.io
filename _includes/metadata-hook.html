@@ -16,7 +16,7 @@
 </style>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
-  if(document.getElementById('g-bgm'))return;
+  if(window.__gBgmInit)return;window.__gBgmInit=1;
   const w=document.createElement('div');w.id='g-bgm';
   w.innerHTML='<input id="g-bgm-vol" type="range" min="0" max="1" step="0.05" aria-label="Volume">';
   const bar=document.getElementById('topbar');
@@ -25,32 +25,44 @@ document.addEventListener('DOMContentLoaded',()=>{
   const v=document.getElementById('g-bgm-vol');
   const sv=parseFloat(localStorage.getItem('g_bgm_vol'));
   a.volume=isNaN(sv)?0.35:sv;v.value=a.volume;
-  const nav=performance.getEntriesByType('navigation')[0];
-  const isReload=nav&&nav.type==='reload';
-  const isInternal=!isReload&&document.referrer.startsWith(location.origin)&&sessionStorage.getItem('g_entered')==='1';
-  if(isInternal){
-    const st=parseFloat(sessionStorage.getItem('g_bgm_t'));
-    if(!isNaN(st))a.currentTime=st;
-  }else{
-    sessionStorage.removeItem('g_entered');
-    sessionStorage.removeItem('g_bgm_t');
-    a.currentTime=0;
-  }
   const sync=()=>w.classList.toggle('on',!a.paused&&a.volume>0);
-  const unlock=()=>{if(a.volume>0&&a.paused)a.play().then(sync).catch(()=>{});};
-  if(!isInternal){
-    const ov=document.createElement('div');ov.id='g-enter';
-    ov.innerHTML='<div id="g-enter-box"><div id="g-enter-title"><span>&gt;_</span>gmozzff</div><div id="g-enter-line"></div><div id="g-enter-sub">[ click anywhere to enter ] <svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="2" y1="5" x2="2" y2="9"/><line x1="6" y1="2" x2="6" y2="12"/><line x1="10" y1="4" x2="10" y2="10"/><line x1="14" y1="6" x2="14" y2="8"/></svg></div></div>';
-    document.body.appendChild(ov);
-    const go=()=>{sessionStorage.setItem('g_entered','1');a.currentTime=0;unlock();ov.classList.add('hide');setTimeout(()=>ov.remove(),460);document.removeEventListener('keydown',go);};
-    ov.addEventListener('click',go,{once:true});
-    document.addEventListener('keydown',go,{once:true});
-  }else if(a.volume>0){
-    a.play().then(sync).catch(()=>{const u=()=>{unlock();if(!a.paused){document.removeEventListener('click',u);document.removeEventListener('keydown',u);}};document.addEventListener('click',u);document.addEventListener('keydown',u);});
-  }
+  const ov=document.createElement('div');ov.id='g-enter';
+  ov.innerHTML='<div id="g-enter-box"><div id="g-enter-title"><span>&gt;_</span>gmozzff</div><div id="g-enter-line"></div><div id="g-enter-sub">[ click anywhere to enter ] <svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="2" y1="5" x2="2" y2="9"/><line x1="6" y1="2" x2="6" y2="12"/><line x1="10" y1="4" x2="10" y2="10"/><line x1="14" y1="6" x2="14" y2="8"/></svg></div></div>';
+  document.body.appendChild(ov);
+  const go=()=>{a.currentTime=0;if(a.volume>0)a.play().then(sync).catch(()=>{});ov.classList.add('hide');setTimeout(()=>ov.remove(),460);document.removeEventListener('keydown',go);};
+  ov.addEventListener('click',go,{once:true});
+  document.addEventListener('keydown',go,{once:true});
   v.oninput=()=>{const val=parseFloat(v.value);a.volume=val;localStorage.setItem('g_bgm_vol',v.value);if(val===0){a.pause();sync();}else if(a.paused){a.play().then(sync).catch(()=>{});}else{sync();}};
-  setInterval(()=>{if(!a.paused)sessionStorage.setItem('g_bgm_t',a.currentTime.toFixed(1));},1000);
-  window.addEventListener('beforeunload',()=>sessionStorage.setItem('g_bgm_t',a.currentTime.toFixed(1)));
+  const swap=async(url,push)=>{
+    try{
+      const r=await fetch(url,{credentials:'same-origin'});
+      if(!r.ok)throw 0;
+      const doc=new DOMParser().parseFromString(await r.text(),'text/html');
+      const nr=doc.querySelector('#main-wrapper .row.flex-grow-1'),cr=document.querySelector('#main-wrapper .row.flex-grow-1');
+      if(!nr||!cr)throw 0;
+      cr.replaceWith(nr);
+      const nb=doc.getElementById('breadcrumb'),cb=document.getElementById('breadcrumb');
+      if(nb&&cb)cb.replaceWith(nb);
+      const ns=doc.querySelector('#sidebar ul.nav'),cs=document.querySelector('#sidebar ul.nav');
+      if(ns&&cs)cs.replaceWith(ns);
+      document.title=doc.title;
+      if(push)history.pushState({},'',url);
+      const u=new URL(url,location.href);
+      const tgt=u.hash&&document.getElementById(u.hash.slice(1));
+      if(tgt)tgt.scrollIntoView();else window.scrollTo(0,0);
+    }catch{location.href=url;}
+  };
+  document.addEventListener('click',(e)=>{
+    if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    const lk=e.target.closest('a[href]');
+    if(!lk||lk.target==='_blank'||lk.hasAttribute('download')||lk.classList.contains('popup'))return;
+    const u=new URL(lk.href,location.href);
+    if(u.origin!==location.origin||/\.(pdf|png|jpe?g|gif|webp|svg|mp3|zip|xml|json)$/i.test(u.pathname))return;
+    if(u.pathname===location.pathname&&u.search===location.search){if(u.hash)return;e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});return;}
+    e.preventDefault();
+    swap(u.href,true);
+  });
+  window.addEventListener('popstate',()=>swap(location.href,false));
   sync();
 });
 </script>
