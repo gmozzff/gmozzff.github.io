@@ -27,7 +27,5 @@ The official Certificate of Merit was awarded under **Decision No. 86/QĐ-NCA** 
 ## Competition Highlights
 
 - **Format:** Jeopardy-style CTF (Group B) covering Reverse Engineering, Binary Exploitation (Pwn), Web, Crypto, and Forensics.
-- **Technical Writeup:** If you are interested in the reverse engineering side of the finals, check out my detailed breakdown of the ESP32-C3 firmware challenge (**CSC 2026 Final — REV03**) pinned on the homepage.
-- **What's Next:** Continuing to sharpen low-level binary analysis, firmware reverse engineering, and zero-dependency Python CLI tooling (`elfscope`, `espkit`, `ropfind`, `corelens`, `pwnlab`, `binhash`) for upcoming CTF seasons.
 
 Huge thanks to my teammates at **ECSC C3l3st WYv3rn** and our instructors at **EPU** for the support throughout the competition.
