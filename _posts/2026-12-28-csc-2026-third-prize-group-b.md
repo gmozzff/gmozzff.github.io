@@ -19,7 +19,7 @@ The official Certificate of Merit was awarded under **Decision No. 86/QĐ-NCA** 
 
 | Member | Role / Handle |
 | :--- | :--- |
-| **Nguyễn Đức Tâm** | Reverse Engineering & Binary Exploitation (`0xT4mR3v`) |
+| **Nguyễn Đức Tâm** | ECSC C3l3st WYv3rn |
 | **Phạm Minh Đức** | ECSC C3l3st WYv3rn |
 | **Vũ Quốc Tuấn** | ECSC C3l3st WYv3rn |
 | **Nguyễn Việt Thảo** | ECSC C3l3st WYv3rn |
