@@ -25,23 +25,32 @@ document.addEventListener('DOMContentLoaded',()=>{
   const v=document.getElementById('g-bgm-vol');
   const sv=parseFloat(localStorage.getItem('g_bgm_vol'));
   a.volume=isNaN(sv)?0.35:sv;v.value=a.volume;
-  const st=parseFloat(localStorage.getItem('g_bgm_t'));
-  if(!isNaN(st))a.currentTime=st;
+  const nav=performance.getEntriesByType('navigation')[0];
+  const isReload=nav&&nav.type==='reload';
+  const isInternal=!isReload&&document.referrer.startsWith(location.origin)&&sessionStorage.getItem('g_entered')==='1';
+  if(isInternal){
+    const st=parseFloat(sessionStorage.getItem('g_bgm_t'));
+    if(!isNaN(st))a.currentTime=st;
+  }else{
+    sessionStorage.removeItem('g_entered');
+    sessionStorage.removeItem('g_bgm_t');
+    a.currentTime=0;
+  }
   const sync=()=>w.classList.toggle('on',!a.paused&&a.volume>0);
   const unlock=()=>{if(a.volume>0&&a.paused)a.play().then(sync).catch(()=>{});};
-  if(sessionStorage.getItem('g_entered')!=='1'){
+  if(!isInternal){
     const ov=document.createElement('div');ov.id='g-enter';
     ov.innerHTML='<div id="g-enter-box"><div id="g-enter-title"><span>&gt;_</span>gmozzff</div><div id="g-enter-line"></div><div id="g-enter-sub">[ click anywhere to enter ] <svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="2" y1="5" x2="2" y2="9"/><line x1="6" y1="2" x2="6" y2="12"/><line x1="10" y1="4" x2="10" y2="10"/><line x1="14" y1="6" x2="14" y2="8"/></svg></div></div>';
     document.body.appendChild(ov);
-    const go=()=>{sessionStorage.setItem('g_entered','1');unlock();ov.classList.add('hide');setTimeout(()=>ov.remove(),460);document.removeEventListener('keydown',go);};
+    const go=()=>{sessionStorage.setItem('g_entered','1');a.currentTime=0;unlock();ov.classList.add('hide');setTimeout(()=>ov.remove(),460);document.removeEventListener('keydown',go);};
     ov.addEventListener('click',go,{once:true});
     document.addEventListener('keydown',go,{once:true});
   }else if(a.volume>0){
     a.play().then(sync).catch(()=>{const u=()=>{unlock();if(!a.paused){document.removeEventListener('click',u);document.removeEventListener('keydown',u);}};document.addEventListener('click',u);document.addEventListener('keydown',u);});
   }
   v.oninput=()=>{const val=parseFloat(v.value);a.volume=val;localStorage.setItem('g_bgm_vol',v.value);if(val===0){a.pause();sync();}else if(a.paused){a.play().then(sync).catch(()=>{});}else{sync();}};
-  setInterval(()=>{if(!a.paused)localStorage.setItem('g_bgm_t',a.currentTime.toFixed(1));},1000);
-  window.addEventListener('beforeunload',()=>localStorage.setItem('g_bgm_t',a.currentTime.toFixed(1)));
+  setInterval(()=>{if(!a.paused)sessionStorage.setItem('g_bgm_t',a.currentTime.toFixed(1));},1000);
+  window.addEventListener('beforeunload',()=>sessionStorage.setItem('g_bgm_t',a.currentTime.toFixed(1)));
   sync();
 });
 </script>
